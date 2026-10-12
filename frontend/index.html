@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sand Booking Portal</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0c0f;
+            --surface: #111318;
+            --surface2: #1a1d24;
+            --border: #252830;
+            --accent: #f5a623;
+            --accent2: #e8431a;
+            --green: #22c55e;
+            --red: #ef4444;
+            --text: #e8eaed;
+            --muted: #6b7280;
+            --card-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(245, 166, 35, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(245, 166, 35, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ---- HEADER ---- */
+        header {
+            border-bottom: 1px solid var(--border);
+            background: rgba(10, 12, 15, 0.9);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0 24px;
+        }
+
+        .header-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            letter-spacing: 2px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .server-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--muted);
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.online {
+            background: var(--green);
+        }
+
+        .status-dot.offline {
+            background: var(--red);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        /* ---- NAV TABS ---- */
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            border-radius: 7px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #000;
+            font-weight: 600;
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: var(--text);
+            background: var(--surface2);
+        }
+
+        /* ---- MAIN LAYOUT ---- */
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ---- CARDS ---- */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title span {
+            font-size: 18px;
+        }
+
+        /* ---- FORMS ---- */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .form-row.single {
+            grid-template-columns: 1fr;
+        }
+
+        .form-row.triple {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+        }
+
+        .field input,
+        .field select {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            padding: 10px 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            transition: border-color 0.2s;
+            outline: none;
+            width: 100%;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.1);
+        }
+
+        .field select option {
+            background: var(--surface2);
+        }
+
+        /* ---- BUTTONS ---- */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--red);
+            border: 1px solid var(--red);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .btn-ghost {
+            background: var(--surface2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* ---- OTP DISPLAY ---- */
+        .otp-display {
+            background: var(--surface2);
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            padding: 28px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .otp-display::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at center, rgba(245, 166, 35, 0.06) 0%, transparent 70%);
+        }
+
+        .otp-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 64px;
+            letter-spacing: 12px;
+            color: var(--accent);
+            line-height: 1;
+            position: relative;
+        }
+
+        .otp-meta {
+            font-size: 12px;
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        .otp-timer {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(245, 166, 35, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--accent);
+            margin-top: 8px;
+        }
+
+        /* ---- BADGE ---- */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .badge-green {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--green);
+        }
+
+        .badge-red {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--red);
+        }
+
+        .badge-yellow {
+            background: rgba(245, 166, 35, 0.15);
+            color: var(--accent);
+        }
+
+        /* ---- TABLE ---- */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: var(--surface2);
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* ---- ALERT ---- */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .alert-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: var(--green);
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--red);
+        }
+
+        .alert-info {
+            background: rgba(245, 166, 35, 0.1);
+            border: 1px solid rgba(245, 166, 35, 0.3);
+            color: var(--accent);
+        }
+
+        /* ---- SERVER CONFIG ---- */
+        .server-bar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .server-bar input {
+            flex: 1;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            padding: 8px 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .server-bar input:focus {
+            border-color: var(--accent);
+        }
+
+        .server-label {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        /* ---- GRID STATS ---- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 40px;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ---- COPY BTN ---- */
+        .copy-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 14px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: all 0.15s;
+        }
+
+        .copy-btn:hover {
+            color: var(--accent);
+            background: rgba(245, 166, 35, 0.1);
+        }
+
+        /* ---- PROGRESS BAR ---- */
+        .progress {
+            background: var(--surface2);
+            border-radius: 4px;
+            height: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 4px;
+            transition: width 1s linear;
+        }
+
+        /* ---- SECTION TITLE ---- */
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .section-sub {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        /* ---- EMPTY STATE ---- */
+        .empty {
+            text-align: center;
+            padding: 48px;
+            color: var(--muted);
+        }
+
+        .empty-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        /* ---- LOADING ---- */
+        .spin {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ---- RESPONSIVE ---- */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row.triple {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-tabs {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .header-inner {
+                flex-direction: column;
+                height: auto;
+                padding: 12px 0;
+                gap: 10px;
+            }
+
+            main {
+                padding: 16px;
+            }
+
+            .otp-value {
+                font-size: 48px;
+                letter-spacing: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+
+        <!-- HEADER -->
+        <header>
+            <div class="header-inner">
+                <div class="logo">
+                    <div class="logo-icon">🏗️</div>
+                    SAND BOOKING PORTAL
+                </div>
+                <div style="display:flex;align-items:center;gap:16px">
+                    <div class="server-status">
+                        <div class="status-dot" id="statusDot"></div>
+                        <span id="statusText">Connecting...</span>
+                    </div>
+                    <div class="nav-tabs">
+                        <button class="tab-btn active" onclick="showPage('otp')">📱 OTP</button>
+                        <button class="tab-btn" onclick="showPage('register')">🔐 Register</button>
+                        <button class="tab-btn" onclick="showPage('admin')">⚙️ Admin</button>
+                        <button class="tab-btn" onclick="showPage('settings')">🔧 Settings</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+
+            <!-- ======== OTP PAGE ======== -->
+            <div id="page-otp" class="page active">
+                <div class="section-title">OTP SUBMISSION</div>
+                <div class="section-sub">Enter OTP received via SMS to relay it to the booking extension</div>
+
+                <div id="otp-alert"></div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+                    <!-- Submit OTP -->
+                    <div class="card">
+                        <div class="card-title"><span>📤</span> SUBMIT OTP</div>
+                        <div class="form-row single">
+                            <div class="field">
+                                <label>Auth Code</label>
+                                <input type="text" id="otp-auth" placeholder="YOUR_AUTH_CODE" />
+                            </div>
+                        </div>
+                        <div class="form-row single">
+                            <div class="field">
+                                <label>Phone Number</label>
+                                <input type="text" id="otp-phone" placeholder="+919876543210" />
+                            </div>
+                        </div>
+                        <div class="form-row single">
+                            <div class="field">
+                                <label>OTP Code</label>
+                                <input type="text" id="otp-code" placeholder="123456" maxlength="8"
+                                    style="font-size:24px;letter-spacing:6px;text-align:center;font-family:'JetBrains Mono',monospace" />
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:10px;margin-top:8px">
+                            <button class="btn btn-primary" onclick="submitOTP()" id="submitOtpBtn" style="flex:1">
+                                📤 Submit OTP
+                            </button>
+                            <button class="btn btn-ghost" onclick="clearOTPForm()">Clear</button>
+                        </div>
+                    </div>
+
+                    <!-- Fetch OTP (for extension testing) -->
+                    <div class="card">
+                        <div class="card-title"><span>📥</span> FETCH / VERIFY OTP</div>
+                        <div class="form-row single">
+                            <div class="field">
+                                <label>Auth Code</label>
+                                <input type="text" id="fetch-auth" placeholder="YOUR_AUTH_CODE" />
+                            </div>
+                        </div>
+                        <div class="form-row single">
+                            <div class="field">
+                                <label>Phone Number</label>
+                                <input type="text" id="fetch-phone" placeholder="+919876543210" />
+                            </div>
+                        </div>
+                        <button class="btn btn-ghost" onclick="fetchOTP()" id="fetchOtpBtn"
+                            style="width:100%;margin-top:8px">
+                            🔍 Fetch Latest OTP
+                        </button>
+
+                        <div id="otp-result" style="margin-top:20px"></div>
+                    </div>
+                </div>
+
+                <!-- Auto-poll toggle -->
+                <div class="card">
+                    <div class="card-title"><span>🔄</span> AUTO-POLL MODE</div>
+                    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+                        <div style="flex:1;min-width:200px">
+                            <div style="font-size:14px;margin-bottom:4px">Automatically check for new OTP every 5
+                                seconds</div>
+                            <div style="font-size:12px;color:var(--muted)">Useful when waiting for OTP from another
+                                device</div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px">
+                            <label style="font-size:13px;color:var(--muted)">Poll interval:</label>
+                            <select id="pollInterval"
+                                style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:6px;font-size:13px">
+                                <option value="3000">3s</option>
+                                <option value="5000" selected>5s</option>
+                                <option value="10000">10s</option>
+                            </select>
+                            <button class="btn btn-ghost" id="pollBtn" onclick="togglePoll()">▶ Start Polling</button>
+                        </div>
+                    </div>
+                    <div id="poll-status" style="margin-top:12px"></div>
+                </div>
+            </div>
+
+            <!-- ======== REGISTER PAGE ======== -->
+            <div id="page-register" class="page">
+                <div class="section-title">REGISTER PHONE</div>
+                <div class="section-sub">Register your phone number with an auth code to enable OTP relay</div>
+
+                <div id="reg-alert"></div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+                    <div class="card">
+                        <div class="card-title"><span>📱</span> PHONE REGISTRATION</div>
+                        <div class="form-row single">
+                            <div class="field">
+                                <label>Auth Code</label>
+                                <input type="text" id="reg-auth" placeholder="AUTH_CODE_FROM_ADMIN" />
+                            </div>
+                        </div>
+                        <div class="form-row single">
+                            <div class="field">
+                                <label>Phone Number (SIM 1)</label>
+                                <input type="text" id="reg-phone1" placeholder="+919876543210" />
+                            </div>
+                        </div>
+                        <div class="form-row single">
+                            <div class="field">
+                                <label>Phone Number (SIM 2 - optional)</label>
+                                <input type="text" id="reg-phone2" placeholder="+919876543211" />
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="registerPhone()" style="width:100%;margin-top:8px">
+                            🔐 Register Phone(s)
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title"><span>ℹ️</span> HOW IT WORKS</div>
+                        <div style="display:flex;flex-direction:column;gap:16px">
+                            <div style="display:flex;gap:12px;align-items:flex-start">
+                                <div
+                                    style="background:var(--accent);color:#000;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">
+                                    1</div>
+                                <div>
+                                    <div style="font-weight:600;font-size:13px">Get Auth Code</div>
+                                    <div style="font-size:12px;color:var(--muted);margin-top:2px">Admin creates an auth
+                                        code and shares it with you</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:12px;align-items:flex-start">
+                                <div
+                                    style="background:var(--accent);color:#000;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">
+                                    2</div>
+                                <div>
+                                    <div style="font-weight:600;font-size:13px">Register Phone</div>
+                                    <div style="font-size:12px;color:var(--muted);margin-top:2px">Enter your auth code +
+                                        phone number here</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:12px;align-items:flex-start">
+                                <div
+                                    style="background:var(--accent);color:#000;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">
+                                    3</div>
+                                <div>
+                                    <div style="font-weight:600;font-size:13px">Receive SMS OTP</div>
+                                    <div style="font-size:12px;color:var(--muted);margin-top:2px">When OTP arrives on
+                                        phone, manually enter it in the OTP tab</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:12px;align-items:flex-start">
+                                <div
+                                    style="background:var(--accent);color:#000;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">
+                                    4</div>
+                                <div>
+                                    <div style="font-weight:600;font-size:13px">Browser Extension Gets OTP</div>
+                                    <div style="font-size:12px;color:var(--muted);margin-top:2px">Extension polls server
+                                        and auto-fills the booking form</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Validate credentials -->
+                <div class="card">
+                    <div class="card-title"><span>✅</span> VALIDATE CREDENTIALS</div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label>Auth Code</label>
+                            <input type="text" id="val-auth" placeholder="YOUR_AUTH_CODE" />
+                        </div>
+                        <div class="field">
+                            <label>Phone Number</label>
+                            <input type="text" id="val-phone" placeholder="+919876543210" />
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost" onclick="validateCreds()" style="margin-top:4px">
+                        ✅ Validate
+                    </button>
+                    <div id="val-result" style="margin-top:12px"></div>
+                </div>
+            </div>
+
+            <!-- ======== ADMIN PAGE ======== -->
+            <div id="page-admin" class="page">
+                <div class="section-title">ADMIN PANEL</div>
+                <div class="section-sub">Manage auth codes, user limits, and view OTP history</div>
+
+                <div id="admin-alert"></div>
+
+                <!-- Stats -->
+                <div class="stats-grid" id="adminStats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="stat-codes">—</div>
+                        <div class="stat-label">Auth Codes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="stat-active">—</div>
+                        <div class="stat-label">Active Codes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="stat-users">—</div>
+                        <div class="stat-label">Registered Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="stat-otps">—</div>
+                        <div class="stat-label">OTPs Today</div>
+                    </div>
+                </div>
+
+                <!-- Create auth code -->
+                <div class="card">
+                    <div class="card-title"><span>➕</span> CREATE AUTH CODE</div>
+                    <div class="form-row triple">
+                        <div class="field">
+                            <label>Label / Name</label>
+                            <input type="text" id="new-label" placeholder="e.g. Team A" />
+                        </div>
+                        <div class="field">
+                            <label>Max Users</label>
+                            <input type="number" id="new-max" value="5" min="1" max="100" />
+                        </div>
+                        <div class="field">
+                            <label>Expires In (days)</label>
+                            <input type="number" id="new-expires" value="365" min="1" />
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="createAuthCode()">➕ Create Auth Code</button>
+                </div>
+
+                <!-- Auth codes table -->
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                        <div class="card-title" style="margin-bottom:0"><span>🔑</span> AUTH CODES</div>
+                        <button class="btn btn-ghost btn-sm" onclick="loadAuthCodes()">🔄 Refresh</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table id="authCodesTable">
+                            <thead>
+                                <tr>
+                                    <th>Label</th>
+                                    <th>Auth Code</th>
+                                    <th>Users</th>
+                                    <th>Status</th>
+                                    <th>Expires</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="authCodesBody">
+                                <tr>
+                                    <td colspan="6">
+                                        <div class="empty">
+                                            <div class="empty-icon">⏳</div>Loading...
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- OTP History -->
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                        <div class="card-title" style="margin-bottom:0"><span>📋</span> OTP HISTORY</div>
+                        <button class="btn btn-ghost btn-sm" onclick="loadOTPHistory()">🔄 Refresh</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Phone</th>
+                                    <th>OTP</th>
+                                    <th>Auth Code</th>
+                                    <th>Received</th>
+                                    <th>Expires</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="otpHistoryBody">
+                                <tr>
+                                    <td colspan="6">
+                                        <div class="empty">
+                                            <div class="empty-icon">⏳</div>Loading...
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======== SETTINGS PAGE ======== -->
+            <div id="page-settings" class="page">
+                <div class="section-title">SETTINGS</div>
+                <div class="section-sub">Configure server connection and save your credentials</div>
+
+                <div id="settings-alert"></div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+                    <div class="card">
+                        <div class="card-title"><span>🌐</span> SERVER CONFIG</div>
+                        <div class="form-row single">
+                            <div class="field">
+                                <label>Backend Server URL</label>
+                                <input type="text" id="settings-url" placeholder="https://your-app.up.railway.app" />
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveSettings()" style="width:100%;margin-top:8px">
+                            💾 Save & Test Connection
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title"><span>💾</span> SAVED CREDENTIALS</div>
+                        <div class="form-row single">
+                            <div class="field">
+                                <label>Default Auth Code</label>
+                                <input type="text" id="settings-auth" placeholder="Saved auth code" />
+                            </div>
+                        </div>
+                        <div class="form-row single">
+                            <div class="field">
+                                <label>Default Phone Number</label>
+                                <input type="text" id="settings-phone" placeholder="+919876543210" />
+                            </div>
+                        </div>
+                        <button class="btn btn-ghost" onclick="saveCredentials()" style="width:100%;margin-top:8px">
+                            💾 Save Credentials
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><span>📡</span> API REFERENCE</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                        <div>
+                            <div
+                                style="font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">
+                                Mobile / Website</div>
+                            <div style="display:flex;flex-direction:column;gap:8px" id="apiList">
+                                <div
+                                    style="background:var(--surface2);padding:8px 12px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px">
+                                    <span style="color:#22c55e">POST</span> /api/mobile/register
+                                </div>
+                                <div
+                                    style="background:var(--surface2);padding:8px 12px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px">
+                                    <span style="color:#22c55e">POST</span> /api/mobile/submit-otp
+                                </div>
+                                <div
+                                    style="background:var(--surface2);padding:8px 12px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px">
+                                    <span style="color:#22c55e">POST</span> /api/extension/validate
+                                </div>
+                                <div
+                                    style="background:var(--surface2);padding:8px 12px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px">
+                                    <span style="color:#22c55e">POST</span> /api/extension/get-otp
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div
+                                style="font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">
+                                Admin</div>
+                            <div style="display:flex;flex-direction:column;gap:8px">
+                                <div
+                                    style="background:var(--surface2);padding:8px 12px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px">
+                                    <span style="color:#22c55e">POST</span> /api/admin/create-auth-code
+                                </div>
+                                <div
+                                    style="background:var(--surface2);padding:8px 12px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px">
+                                    <span style="color:#3b82f6">GET</span> /api/admin/auth-codes
+                                </div>
+                                <div
+                                    style="background:var(--surface2);padding:8px 12px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px">
+                                    <span style="color:#f59e0b">PUT</span> /api/admin/auth-code/:code
+                                </div>
+                                <div
+                                    style="background:var(--surface2);padding:8px 12px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px">
+                                    <span style="color:#ef4444">DEL</span> /api/admin/auth-code/:code
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // ============ STATE ============
+        let SERVER_URL = localStorage.getItem('sb_server_url') || '';
+        let pollTimer = null;
+        let pollActive = false;
+        let otpTimerInterval = null;
+
+        // ============ INIT ============
+        window.onload = () => {
+            // Load saved settings
+            const savedUrl = localStorage.getItem('sb_server_url') || '';
+            const savedAuth = localStorage.getItem('sb_auth') || '';
+            const savedPhone = localStorage.getItem('sb_phone') || '';
+
+            document.getElementById('settings-url').value = savedUrl;
+            document.getElementById('settings-auth').value = savedAuth;
+            document.getElementById('settings-phone').value = savedPhone;
+
+            SERVER_URL = savedUrl;
+
+            // Pre-fill OTP/Register forms with saved creds
+            if (savedAuth) {
+                document.getElementById('otp-auth').value = savedAuth;
+                document.getElementById('fetch-auth').value = savedAuth;
+                document.getElementById('reg-auth').value = savedAuth;
+                document.getElementById('val-auth').value = savedAuth;
+            }
+            if (savedPhone) {
+                document.getElementById('otp-phone').value = savedPhone;
+                document.getElementById('fetch-phone').value = savedPhone;
+                document.getElementById('reg-phone1').value = savedPhone;
+                document.getElementById('val-phone').value = savedPhone;
+            }
+
+            checkHealth();
+            setInterval(checkHealth, 30000);
+        };
+
+        // ============ NAVIGATION ============
+        function showPage(name) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+            event.target.classList.add('active');
+
+            if (name === 'admin') { loadAuthCodes(); loadOTPHistory(); loadStats(); }
+        }
+
+        // ============ API HELPER ============
+        async function api(path, method = 'GET', body = null) {
+            if (!SERVER_URL) throw new Error('Server URL not configured. Go to Settings.');
+            const opts = {
+                method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (body) opts.body = JSON.stringify(body);
+            const res = await fetch(SERVER_URL + path, opts);
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Request failed');
+            return data;
+        }
+
+        // ============ HEALTH CHECK ============
+        async function checkHealth() {
+            const dot = document.getElementById('statusDot');
+            const txt = document.getElementById('statusText');
+            if (!SERVER_URL) {
+                dot.className = 'status-dot offline';
+                txt.textContent = 'No server configured';
+                return;
+            }
+            try {
+                await fetch(SERVER_URL + '/health', { signal: AbortSignal.timeout(5000) });
+                dot.className = 'status-dot online';
+                txt.textContent = 'Server online';
+            } catch {
+                dot.className = 'status-dot offline';
+                txt.textContent = 'Server offline';
+            }
+        }
+
+        // ============ ALERTS ============
+        function showAlert(containerId, type, msg) {
+            const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+            document.getElementById(containerId).innerHTML =
+                `<div class="alert alert-${type}">${icons[type]} ${msg}</div>`;
+            setTimeout(() => {
+                const el = document.getElementById(containerId);
+                if (el) el.innerHTML = '';
+            }, 5000);
+        }
+
+        // ============ OTP SUBMIT ============
+        async function submitOTP() {
+            const auth_code = document.getElementById('otp-auth').value.trim();
+            const phone_number = document.getElementById('otp-phone').value.trim();
+            const otp = document.getElementById('otp-code').value.trim();
+            if (!auth_code || !phone_number || !otp) return showAlert('otp-alert', 'error', 'All fields required');
+
+            const btn = document.getElementById('submitOtpBtn');
+            btn.disabled = true; btn.textContent = '⏳ Submitting...';
+
+            try {
+                await api('/api/mobile/submit-otp', 'POST', { auth_code, phone_number, otp });
+                showAlert('otp-alert', 'success', `OTP ${otp} submitted successfully! Valid for 5 minutes.`);
+                document.getElementById('otp-code').value = '';
+            } catch (e) {
+                showAlert('otp-alert', 'error', e.message);
+            } finally {
+                btn.disabled = false; btn.textContent = '📤 Submit OTP';
+            }
+        }
+
+        function clearOTPForm() {
+            document.getElementById('otp-code').value = '';
+            document.getElementById('otp-alert').innerHTML = '';
+        }
+
+        // ============ OTP FETCH ============
+        async function fetchOTP() {
+            const auth_code = document.getElementById('fetch-auth').value.trim();
+            const phone_number = document.getElementById('fetch-phone').value.trim();
+            if (!auth_code || !phone_number) return showAlert('otp-alert', 'error', 'Auth code and phone required');
+
+            const btn = document.getElementById('fetchOtpBtn');
+            btn.disabled = true; btn.textContent = '⏳ Fetching...';
+
+            try {
+                const data = await api('/api/extension/get-otp', 'POST', { auth_code, phone_number });
+                showOTPResult(data);
+            } catch (e) {
+                document.getElementById('otp-result').innerHTML =
+                    `<div class="alert alert-error">❌ ${e.message}</div>`;
+            } finally {
+                btn.disabled = false; btn.textContent = '🔍 Fetch Latest OTP';
+            }
+        }
+
+        function showOTPResult(data) {
+            const expires = new Date(data.expires_at);
+            const now = new Date();
+            const secsLeft = Math.max(0, Math.floor((expires - now) / 1000));
+
+            if (otpTimerInterval) clearInterval(otpTimerInterval);
+
+            let timeLeft = secsLeft;
+            const render = () => {
+                const pct = (timeLeft / 300) * 100;
+                document.getElementById('otp-result').innerHTML = `
+      <div class="otp-display">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px">OTP RECEIVED</div>
+        <div class="otp-value">${data.otp}</div>
+        <div class="otp-meta">Received: ${new Date(data.received_at).toLocaleTimeString()}</div>
+        <div class="otp-timer">⏱ ${timeLeft}s remaining</div>
+        <div class="progress" style="margin-top:12px">
+          <div class="progress-bar" style="width:${pct}%"></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="copyOTP('${data.otp}')" style="margin-top:12px">📋 Copy OTP</button>
+      </div>`;
+            };
+
+            render();
+            otpTimerInterval = setInterval(() => {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    clearInterval(otpTimerInterval);
+                    document.getElementById('otp-result').innerHTML = '<div class="alert alert-error">❌ OTP expired</div>';
+                } else { render(); }
+            }, 1000);
+        }
+
+        function copyOTP(otp) {
+            navigator.clipboard.writeText(otp).then(() => {
+                showAlert('otp-alert', 'success', `OTP ${otp} copied to clipboard!`);
+            });
+        }
+
+        // ============ POLL ============
+        function togglePoll() {
+            if (pollActive) {
+                clearInterval(pollTimer);
+                pollActive = false;
+                document.getElementById('pollBtn').textContent = '▶ Start Polling';
+                document.getElementById('poll-status').innerHTML = '';
+            } else {
+                pollActive = true;
+                document.getElementById('pollBtn').textContent = '⏹ Stop Polling';
+                doPoll();
+                const interval = parseInt(document.getElementById('pollInterval').value);
+                pollTimer = setInterval(doPoll, interval);
+            }
+        }
+
+        async function doPoll() {
+            const auth_code = document.getElementById('fetch-auth').value.trim();
+            const phone_number = document.getElementById('fetch-phone').value.trim();
+            if (!auth_code || !phone_number) {
+                document.getElementById('poll-status').innerHTML =
+                    '<div class="alert alert-error">❌ Fill Auth Code and Phone in Fetch section above</div>';
+                togglePoll(); return;
+            }
+            const now = new Date().toLocaleTimeString();
+            document.getElementById('poll-status').innerHTML =
+                `<div class="alert alert-info"><span class="spin">🔄</span> Polling... Last check: ${now}</div>`;
+            try {
+                const data = await api('/api/extension/get-otp', 'POST', { auth_code, phone_number });
+                togglePoll();
+                showOTPResult(data);
+                document.getElementById('poll-status').innerHTML =
+                    '<div class="alert alert-success">✅ OTP received! Polling stopped.</div>';
+            } catch (e) {
+                if (e.message.includes('No OTP')) {
+                    document.getElementById('poll-status').innerHTML =
+                        `<div class="alert alert-info"><span class="spin">🔄</span> Waiting for OTP... Last: ${now}</div>`;
+                }
+            }
+        }
+
+        // ============ REGISTER ============
+        async function registerPhone() {
+            const auth_code = document.getElementById('reg-auth').value.trim();
+            const phone1 = document.getElementById('reg-phone1').value.trim();
+            const phone2 = document.getElementById('reg-phone2').value.trim();
+            if (!auth_code || !phone1) return showAlert('reg-alert', 'error', 'Auth code and phone number required');
+
+            try {
+                await api('/api/mobile/register', 'POST', { auth_code, phone_number: phone1 });
+                if (phone2) await api('/api/mobile/register', 'POST', { auth_code, phone_number: phone2 });
+                showAlert('reg-alert', 'success', `Phone(s) registered successfully with auth code!`);
+            } catch (e) {
+                showAlert('reg-alert', 'error', e.message);
+            }
+        }
+
+        async function validateCreds() {
+            const auth_code = document.getElementById('val-auth').value.trim();
+            const phone_number = document.getElementById('val-phone').value.trim();
+            if (!auth_code || !phone_number) return;
+
+            try {
+                await api('/api/extension/validate', 'POST', { auth_code, phone_number });
+                document.getElementById('val-result').innerHTML =
+                    '<div class="alert alert-success">✅ Credentials valid! Phone is registered and active.</div>';
+            } catch (e) {
+                document.getElementById('val-result').innerHTML =
+                    `<div class="alert alert-error">❌ ${e.message}</div>`;
+            }
+        }
+
+        // ============ ADMIN ============
+        async function loadStats() {
+            try {
+                const data = await api('/api/admin/auth-codes');
+                const codes = data.auth_codes;
+                const active = codes.filter(c => c.status === 'active').length;
+                const users = codes.reduce((s, c) => s + (c.current_users || 0), 0);
+                document.getElementById('stat-codes').textContent = codes.length;
+                document.getElementById('stat-active').textContent = active;
+                document.getElementById('stat-users').textContent = users;
+            } catch (e) { }
+
+            try {
+                const data = await api('/api/admin/otp-history');
+                const today = new Date().toDateString();
+                const todayOtps = data.history.filter(o => new Date(o.received_at).toDateString() === today);
+                document.getElementById('stat-otps').textContent = todayOtps.length;
+            } catch (e) { }
+        }
+
+        async function createAuthCode() {
+            const label = document.getElementById('new-label').value.trim();
+            const max_users = parseInt(document.getElementById('new-max').value);
+            const expires_in_days = parseInt(document.getElementById('new-expires').value);
+
+            try {
+                const data = await api('/api/admin/create-auth-code', 'POST', { label, max_users, expires_in_days });
+                showAlert('admin-alert', 'success', `Auth code created: ${data.auth_code}`);
+                document.getElementById('new-label').value = '';
+                loadAuthCodes(); loadStats();
+            } catch (e) {
+                showAlert('admin-alert', 'error', e.message);
+            }
+        }
+
+        async function loadAuthCodes() {
+            try {
+                const data = await api('/api/admin/auth-codes');
+                const tbody = document.getElementById('authCodesBody');
+                if (!data.auth_codes.length) {
+                    tbody.innerHTML = '<tr><td colspan="6"><div class="empty"><div class="empty-icon">🔑</div>No auth codes yet</div></td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.auth_codes.map(c => `
+      <tr>
+        <td>${c.label || '<span style="color:var(--muted)">—</span>'}</td>
+        <td>
+          <span style="font-family:'JetBrains Mono',monospace;color:var(--accent)">${c.auth_code}</span>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('${c.auth_code}')" title="Copy">📋</button>
+        </td>
+        <td>
+          <span style="color:${c.current_users >= c.max_users ? 'var(--red)' : 'var(--green)'}">
+            ${c.current_users}/${c.max_users}
+          </span>
+        </td>
+        <td><span class="badge badge-${c.status === 'active' ? 'green' : 'red'}">${c.status}</span></td>
+        <td style="color:var(--muted)">${c.expires_at ? new Date(c.expires_at).toLocaleDateString() : 'Never'}</td>
+        <td>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-ghost btn-sm" onclick="toggleAuthCode('${c.auth_code}', '${c.status}')">
+              ${c.status === 'active' ? '⏸ Disable' : '▶ Enable'}
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="deleteAuthCode('${c.auth_code}')">🗑</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+            } catch (e) {
+                document.getElementById('authCodesBody').innerHTML =
+                    `<tr><td colspan="6"><div class="alert alert-error">❌ ${e.message}</div></td></tr>`;
+            }
+        }
+
+        async function toggleAuthCode(code, currentStatus) {
+            const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+            try {
+                await api(`/api/admin/auth-code/${code}`, 'PUT', { status: newStatus });
+                loadAuthCodes(); loadStats();
+            } catch (e) { showAlert('admin-alert', 'error', e.message); }
+        }
+
+        async function deleteAuthCode(code) {
+            if (!confirm(`Delete auth code ${code}? This cannot be undone.`)) return;
+            try {
+                await api(`/api/admin/auth-code/${code}`, 'DELETE');
+                showAlert('admin-alert', 'success', 'Auth code deleted');
+                loadAuthCodes(); loadStats();
+            } catch (e) { showAlert('admin-alert', 'error', e.message); }
+        }
+
+        async function loadOTPHistory() {
+            try {
+                const data = await api('/api/admin/otp-history');
+                const tbody = document.getElementById('otpHistoryBody');
+                if (!data.history.length) {
+                    tbody.innerHTML = '<tr><td colspan="6"><div class="empty"><div class="empty-icon">📋</div>No OTP history</div></td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.history.map(o => `
+      <tr>
+        <td>${o.phone_number}</td>
+        <td style="color:var(--accent);font-weight:600">${o.otp}</td>
+        <td style="color:var(--muted)">${o.auth_code.substring(0, 8)}...</td>
+        <td>${new Date(o.received_at).toLocaleTimeString()}</td>
+        <td>${new Date(o.expires_at).toLocaleTimeString()}</td>
+        <td>
+          <span class="badge badge-${o.consumed ? 'green' : 'yellow'}">
+            ${o.consumed ? 'Used' : 'Pending'}
+          </span>
+        </td>
+      </tr>
+    `).join('');
+            } catch (e) { }
+        }
+
+        // ============ SETTINGS ============
+        async function saveSettings() {
+            const url = document.getElementById('settings-url').value.trim().replace(/\/$/, '');
+            if (!url) return showAlert('settings-alert', 'error', 'Enter server URL');
+
+            SERVER_URL = url;
+            localStorage.setItem('sb_server_url', url);
+
+            try {
+                await fetch(url + '/health', { signal: AbortSignal.timeout(5000) });
+                showAlert('settings-alert', 'success', '✅ Server connected and URL saved!');
+                checkHealth();
+            } catch {
+                showAlert('settings-alert', 'error', 'Could not connect to server. URL saved anyway.');
+            }
+        }
+
+        function saveCredentials() {
+            const auth = document.getElementById('settings-auth').value.trim();
+            const phone = document.getElementById('settings-phone').value.trim();
+            localStorage.setItem('sb_auth', auth);
+            localStorage.setItem('sb_phone', phone);
+
+            // Fill all forms
+            ['otp-auth', 'fetch-auth', 'reg-auth', 'val-auth'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = auth;
+            });
+            ['otp-phone', 'fetch-phone', 'reg-phone1', 'val-phone'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = phone;
+            });
+
+            showAlert('settings-alert', 'success', 'Credentials saved and pre-filled in all forms!');
+        }
+
+        // Enter key on OTP input
+        document.addEventListener('DOMContentLoaded', () => {
+            const otpInput = document.getElementById('otp-code');
+            if (otpInput) {
+                otpInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') submitOTP();
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
